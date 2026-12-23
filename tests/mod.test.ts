@@ -1,8 +1,18 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, test as once } from 'claude-code/testing'
 
 import type { Ask, Person } from '../types'
-import { FOLDER, HOUR, ME, NOW, OTHER, ask, call, decision, enter, keys, minutes, mount, press, reply, start, type, words, world } from './world'
+import { FOLDER, HOUR, ME, NOW, OTHER, ask, call, decision, enter, keys, minutes, mount, press, reply, start, type, system, words, world } from './world'
 import type { World } from './world'
+
+/** Every test runs twice on every system: with the paths of the system it runs on, and with Windows paths. */
+function test(name: string, body: Parameters<typeof once>[1] & object) {
+  for (const isWindows of [false, true]) {
+    once(isWindows ? `${name} (Windows paths)` : name, async ($, on) => {
+      system.isWindows = isWindows
+      await (body as ($: unknown, on: unknown) => Promise<void>)($, on)
+    })
+  }
+}
 
 const asks = (w: World) => Object.values((w.store.get('asks')?.value ?? {}) as Record<string, Ask>)
 const person = (w: World) => w.store.get('person')?.value as Person
@@ -300,6 +310,29 @@ test('Windows and Polish: the folder comes from USERPROFILE, the words from the 
   const text = await words($)
   expect(text).toContain('Kupić drukarkę?')
   expect(text).toContain('Załatwione')
+})
+
+test('a real Windows setup: Git Bash sets HOME too, files have Windows line ends, the settings name a path with backslashes', async ($, on) => {
+  const at = 'C:/Users/sam/.claude/waiting-for-you'
+  const list = '- [ ] Renew the domain?\r\n  - Option: Yes -> nothing changes\r\n- [ ] Buy a printer?\r\n'
+  const w = world(on, {
+    env: { USERPROFILE: 'C:\\Users\\sam', HOME: '/c/Users/sam' },
+    root: 'C:\\Users\\sam\\projects\\bakery-site',
+    files: {
+      [`${at}/settings.json`]: '{\r\n  "lists": ["C:\\\\Users\\\\sam\\\\my notes\\\\list.md"]\r\n}\r\n',
+      'C:/Users/sam/my notes/list.md': list,
+      [`${at}/inbox/backup.json`]: '\uFEFF{"title":"Plug in the backup disk?"}\r\n',
+    },
+  })
+  await start($, w)
+  await call($, { action: 'add', ...decision() })
+  const text = await words($)
+  for (const part of ['Renew the domain?', 'Buy a printer?', 'Plug in the backup disk?', 'bakery-site']) expect(text).toContain(part)
+  expect(text).not.toContain('projects')
+  await press($, 'close:l:')
+  expect(w.files.get('/Users/sam/my notes/list.md')?.text).toBe(list.replace('[ ] Renew', '[x] Renew'))
+  // Nothing was looked for anywhere but in the folder of the Windows user.
+  expect(w.paths.length > 0 && w.paths.every(path => /(^|[\\/])C:[\\/]Users[\\/]sam[\\/](\.claude[\\/]waiting-for-you|my notes)[\\/]/.test(`${path}/`))).toBe(true)
 })
 
 test('CLAUDE_CONFIG_DIR moves the folder', async ($, on) => {

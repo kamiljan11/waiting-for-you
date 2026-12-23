@@ -1,6 +1,6 @@
 {
   "name": "waiting-for-you",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "One panel with everything in Claude Code that waits for your decision, as cards in plain words. Local, no extra model calls.",
   "author": {
     "name": "Kamil Jan"

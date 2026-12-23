@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - 2026-12-23
+
+- The tests now pass on Windows too. They compared paths in the form of Linux and macOS; the mod itself was not changed.
+- Every test of the mod also runs with Windows paths on every system, and one test imitates a whole Windows setup.
+
 ## 1.0.0 - 2026-12-23
 
 First public version.

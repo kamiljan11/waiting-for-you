@@ -31,6 +31,19 @@ export type Options = {
   race?: { key: string; value: unknown }
 }
 
+/** Whether paths reach the pretend computer in the form Windows gives them. The engine rewrites a path before any hook hears it. */
+export const system = { isWindows: false }
+
+/** `/home/sam/a.md` -> `D:\\home\\sam\\a.md`, `C:/Users/sam/a.md` -> `C:\\Users\\sam\\a.md`. On Windows itself nothing is left to do. */
+function asOnWindows(path: string): string {
+  // Linux and macOS take a path with a drive for a relative one and put the working directory in front.
+  const own = path.replace(/^.*(?=[A-Z]:[\\/])/, '')
+  return (/^[A-Z]:/.test(own) ? own : `D:${own}`).replace(/\//g, '\\')
+}
+
+/** One spelling for all systems: no drive, forward slashes. */
+const plainPath = (path: string) => path.replace(/\\/g, '/').replace(/^.*[A-Z]:(?=\/)/, '')
+
 /** Resolves when the mod has nothing under way in the present test's world. */
 let idle: () => Promise<void> = async () => undefined
 
@@ -59,15 +72,19 @@ export function world(engine: On, o: Options = {}) {
     }
   }
   mock.env(engine, o.env ?? { HOME: '/home/sam', LANG: 'en_US.UTF-8' })
-  const files = new Map(Object.entries(o.files ?? {}).map(([path, text]) => [path, { text, version: 1 }]))
+  const files = new Map(Object.entries(o.files ?? {}).map(([path, text]) => [plainPath(path), { text, version: 1 }]))
   const store = new Map(Object.entries(o.store ?? {}).map(([key, value]) => [key, { value, version: 1 }]))
   const state = { box: o.box ?? '', id: o.id ?? ME }
   const seen = {
     toasts: [] as string[], copied: [] as string[], opened: [] as string[], ran: [] as string[][], tools: [] as { name: string; description: string }[], sent: [] as string[],
   }
   const value = (v: unknown) => ({ value: v }) as never
-  /** A test on Linux takes a Windows path for a relative one and puts the working directory in front. */
-  const real = (path: string) => path.replace(/^.*(?=C:\/)/, '')
+  const paths: string[] = []
+  const heard = (path: string) => {
+    const asked = system.isWindows ? asOnWindows(path) : path
+    paths.push(asked)
+    return plainPath(asked)
+  }
 
   on('store.get', async ($, e) => {
     const held = store.get(e.key)
@@ -85,20 +102,20 @@ export function world(engine: On, o: Options = {}) {
     return value(e.ifVersion === undefined ? undefined : { isSet: true, version: version + 1 })
   })
   on('fs.stat', async ($, e) => {
-    const f = files.get(real(e.path))
+    const f = files.get(heard(e.path))
     if (!f) throw new Error('ENOENT')
     return value({ kind: 'file', size: f.text.length, mtimeMs: f.version, isLink: false, ...(o.isOld ? {} : { version: f.version }) })
   })
-  on('fs.read', async ($, e) => value(files.get(real(e.path))?.text ?? ''))
+  on('fs.read', async ($, e) => value(files.get(heard(e.path))?.text ?? ''))
   on('fs.write', async ($, e) => {
-    const version = files.get(real(e.path))?.version ?? 0
+    const version = files.get(heard(e.path))?.version ?? 0
     const { ifVersion, text } = e as { ifVersion?: number; text?: string }
     if (ifVersion !== undefined && ifVersion !== version) return value({ isSet: false, version })
-    files.set(real(e.path), { text: text ?? '', version: version + 1 })
+    files.set(heard(e.path), { text: text ?? '', version: version + 1 })
     return value({ isSet: true, version: version + 1 })
   })
   on('fs.list', async ($, e) => {
-    const names = [...files.keys()].filter(p => p.startsWith(`${real(e.path)}/`)).map(p => p.slice(`${real(e.path)}/`.length))
+    const names = [...files.keys()].filter(p => p.startsWith(`${heard(e.path)}/`)).map(p => p.slice(`${heard(e.path)}/`.length))
     if (names.length === 0) throw new Error('ENOENT')
     return value(names.map(name => ({ name, kind: 'file', size: 1, mtimeMs: 1 })))
   })
@@ -141,7 +158,7 @@ export function world(engine: On, o: Options = {}) {
   })
   on('ui.render', async () => ({ type: 'Box', props: {}, children: [] }) as never)
   on('session.start', async () => ({ cwd: '/' }) as never)
-  return { clock, state, files, store, ...seen }
+  return { clock, state, files, store, paths, ...seen }
 }
 export type World = ReturnType<typeof world>
 
