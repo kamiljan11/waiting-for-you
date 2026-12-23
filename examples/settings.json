@@ -1,0 +1,9 @@
+{
+  "language": "en",
+  "firstCards": 5,
+  "conversations": true,
+  "questionAfterMinutes": 10,
+  "keepDays": 14,
+  "pullRequests": "auto",
+  "inbox": true
+}

@@ -1,0 +1,36 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        # The oldest version the README names, and the one the release was tested with.
+        claude: ["2.1.335", "2.1.357"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --global @anthropic-ai/claude-code@${{ matrix.claude }}
+      # Neither command signs in or calls a model.
+      - run: claude plugin validate .
+      - run: claude plugin test .
+      - run: python examples/test_disk_space.py
+        if: runner.os == 'Windows'
+      - run: python3 examples/test_disk_space.py
+        if: runner.os != 'Windows'

@@ -1,0 +1,14 @@
+{
+  "name": "waiting-for-you",
+  "description": "The waiting-for-you mod for Claude Code",
+  "owner": {
+    "name": "Kamil Jan"
+  },
+  "plugins": [
+    {
+      "name": "waiting-for-you",
+      "source": "./",
+      "description": "One panel with everything in Claude Code that waits for your decision, as cards in plain words."
+    }
+  ]
+}

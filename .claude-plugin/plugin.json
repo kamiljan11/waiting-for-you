@@ -1,0 +1,17 @@
+{
+  "name": "waiting-for-you",
+  "version": "1.0.0",
+  "description": "One panel with everything in Claude Code that waits for your decision, as cards in plain words. Local, no extra model calls.",
+  "author": {
+    "name": "Kamil Jan"
+  },
+  "homepage": "https://github.com/kamiljan11/waiting-for-you",
+  "repository": "https://github.com/kamiljan11/waiting-for-you",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "network": {
+    "hosts": [
+      "api.github.com"
+    ]
+  }
+}
