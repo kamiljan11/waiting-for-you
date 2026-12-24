@@ -30,6 +30,13 @@ jobs:
       # Neither command signs in or calls a model.
       - run: claude plugin validate .
       - run: claude plugin test .
+      # The install line of the README, pointed at this checkout instead of GitHub, then the removal line.
+      - run: claude plugin install waiting-for-you --marketplace ./
+        env:
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude-config
+      - run: claude plugin uninstall waiting-for-you@waiting-for-you
+        env:
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude-config
       - run: python examples/test_disk_space.py
         if: runner.os == 'Windows'
       - run: python3 examples/test_disk_space.py
