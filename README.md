@@ -12,7 +12,7 @@ You run several conversations with Claude Code. Three of them stopped hours ago 
 
 ## Install
 
-You need Claude Code 2.1.335 or newer. **On Windows you also need [Git for Windows](https://git-scm.com/downloads/win)**: Claude Code uses it to fetch the add-on. The steps are the same on Windows, macOS and Linux.
+You need Claude Code 2.1.335 or newer **and Git**, which Claude Code uses to fetch the add-on. Check with `git --version`. On Windows install [Git for Windows](https://git-scm.com/downloads/win); on macOS and Linux get it from [git-scm.com](https://git-scm.com/downloads) if the command is missing. The steps are the same on Windows, macOS and Linux.
 
 A mod is a program that runs with your rights. Read [what this one does](#privacy) first, or let Claude Code list it: clone this page and run `claude plugin validate .` in the folder.
 
@@ -127,11 +127,15 @@ Do not put passwords on cards. Claude is told not to, but the store is an ordina
 
 For the trial the mod was loaded from a folder, not installed.
 
-If nothing happens after the installation, check the version first: an older Claude Code skips the mod, often without a message. If Windows says `Command 'git' not found`, install Git for Windows, open a new terminal and try again. [More help](https://code.claude.com/docs/en/plugins/mods/troubleshoot).
+If the installation fails with `Executable not found in $PATH: "git"`, install Git and run it again. If nothing happens after the installation, check the version first: an older Claude Code skips the mod, often without a message. If Windows says `Command 'git' not found`, install Git for Windows, open a new terminal and try again. [More help](https://code.claude.com/docs/en/plugins/mods/troubleshoot).
 
 ## For developers
 
-No dependencies. `hooks/register.tsx` is the entry, `hooks/sources/` holds one file per source, `hooks/texts.ts` every word on the screen. Tests: `claude plugin test .` and `python examples/test_disk_space.py`. The reasons behind the design are in [docs/DESIGN.md](docs/DESIGN.md).
+No dependencies. `hooks/register.tsx` is the entry, `hooks/sources/` holds one file per source, `hooks/texts.ts` every word on the screen. Tests: `claude plugin test .` and `python3 examples/test_disk_space.py` (`python` on Windows). The reasons behind the design are in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Contact
+
+Report a problem in [Issues](https://github.com/kamiljan11/waiting-for-you/issues) or write to hello@kamiljan.com.
 
 ## Po polsku
 
@@ -139,7 +143,7 @@ No dependencies. `hooks/register.tsx` is the entry, `hooks/sources/` holds one f
 
 Masz kilka otwartych rozmów z Claude. Trzy stoją od godzin, bo potrzebują Twojego „tak” albo „nie”, a Ty musisz przeklikać wszystkie, żeby się o tym dowiedzieć. Dodatek zbiera te pytania na kartach, prostymi słowami: o co chodzi, jakie masz możliwości, czym skończy się każda z nich i co radzi Claude. Odpowiadasz na karcie, a odpowiedź sama wpisuje się do właściwej rozmowy. Nic się nie wysyła bez Ciebie: czytasz ją w polu wiadomości i naciskasz Enter.
 
-Potrzebujesz Claude Code 2.1.335 lub nowszego, a **w Windows także programu [Git for Windows](https://git-scm.com/downloads/win)**, bo Claude Code pobiera nim dodatek. Kroki są takie same w Windows, macOS i Linuksie.
+Potrzebujesz Claude Code 2.1.335 lub nowszego, **oraz programu Git**, bo Claude Code pobiera nim dodatek (sprawdź: `git --version`; w Windows [Git for Windows](https://git-scm.com/downloads/win), w macOS i Linuksie [git-scm.com](https://git-scm.com/downloads), jeśli go brakuje). Kroki są takie same w Windows, macOS i Linuksie.
 
 W terminalu:
 
@@ -153,7 +157,7 @@ Jeśli masz system po polsku, panel też będzie po polsku. Możesz to też usta
 
 Dodatek nie ma serwera ani statystyk i niczego nie wysyła autorowi. Z internetu korzysta tylko w jednym przypadku: jeśli używasz programu `gh`, pyta on GitHuba o Twoje otwarte pull requesty (propozycje zmian). Wyłącza to `{"pullRequests": false}`.
 
-Dodatek jest nowy i nikt nie używał go jeszcze na co dzień. Raz wypróbowano go ręcznie, w terminalu na Linuksie: panel się otworzył, Claude napisał kartę z pytaniem i zdjął ją po odpowiedzi wpisanej w rozmowie. Przyciski na karcie i odpowiedź dla innej rozmowy sprawdziły tylko testy automatyczne. Aplikacji, Windowsa, macOS i instalacji z tej strony nikt jeszcze nie próbował. [Daj znać](https://github.com/kamiljan11/waiting-for-you/issues), jeśli coś nie zadziała.
+Dodatek jest nowy i nikt nie używał go jeszcze na co dzień. Raz wypróbowano go ręcznie, w terminalu na Linuksie: panel się otworzył, Claude napisał kartę z pytaniem i zdjął ją po odpowiedzi wpisanej w rozmowie. Przyciski na karcie i odpowiedź dla innej rozmowy sprawdziły tylko testy automatyczne. Aplikacji, Windowsa, macOS i instalacji z tej strony nikt jeszcze nie próbował. [Daj znać](https://github.com/kamiljan11/waiting-for-you/issues), jeśli coś nie zadziała, albo napisz na hello@kamiljan.com.
 
 ## License
 
